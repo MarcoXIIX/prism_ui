@@ -6,6 +6,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
+import 'package:prism_ui/common_button.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/liquid_glass.dart';
 import 'package:prism_ui/motion.dart';
@@ -15,7 +16,8 @@ import 'package:prism_ui/theme_data.dart';
 import 'package:prism_ui/typography.dart';
 
 // iOS 27's notification banner as the simulator showed it in the foreground.
-const _actionMinDuration = Duration(seconds: 6);
+/// How long a banner with an action or a tap stays, at the least.
+const bannerActionDuration = Duration(seconds: 6);
 const _queuedHold = Duration(milliseconds: 3150);
 const _maxBuffered = 8;
 const _stackedMaxVisible = 3;
@@ -58,6 +60,22 @@ enum BannerLevel {
   };
 }
 
+/// A button ending a banner, such as Undo; pressing it hides the banner.
+@immutable
+class BannerAction {
+  const BannerAction({
+    required this.label,
+    required this.onPressed,
+    this.onClosed,
+  });
+
+  final String label;
+  final VoidCallback onPressed;
+
+  /// Runs once when the banner goes unpressed, whatever took it away.
+  final VoidCallback? onClosed;
+}
+
 @immutable
 class _BannerMessage {
   const _BannerMessage({
@@ -65,23 +83,30 @@ class _BannerMessage {
     required this.text,
     required this.level,
     required this.onTap,
+    this.action,
   });
 
   final int id;
   final String text;
   final BannerLevel level;
   final VoidCallback? onTap;
+  final BannerAction? action;
+
+  bool get actionable => onTap != null || action != null;
 
   Duration get duration {
     final duration = level.duration;
-    if (onTap == null || duration >= _actionMinDuration) {
+    if (!actionable || duration >= bannerActionDuration) {
       return duration;
     }
-    return _actionMinDuration;
+    return bannerActionDuration;
   }
 
   bool repeats(_BannerMessage other) =>
-      text == other.text && level == other.level;
+      action == null &&
+      other.action == null &&
+      text == other.text &&
+      level == other.level;
 }
 
 /// Shows banners over [child]: one at a time when not [stacked], as iOS
@@ -122,11 +147,18 @@ class BannerHostState extends State<BannerHost> {
 
   @override
   void dispose() {
+    final open = [
+      for (final entry in _visibleEntries) entry.message,
+      ..._buffer,
+    ];
     _cancelTimers();
     _buffer.clear();
     _entriesNotifier.dispose();
     super.dispose();
+    open.forEach(_closed);
   }
+
+  void _closed(_BannerMessage message) => message.action?.onClosed?.call();
 
   List<_BannerEntry> get _entries => _entriesNotifier.value;
 
@@ -134,28 +166,33 @@ class BannerHostState extends State<BannerHost> {
       _entries.where((entry) => entry.visible);
 
   /// A banner with [onTap] runs it when tapped, as an iOS notification
-  /// opens what it tells of.
-  void show(
+  /// opens what it tells of. Returns the id for [hide], null when merged.
+  int? show(
     String text, {
     BannerLevel level = BannerLevel.info,
     VoidCallback? onTap,
+    BannerAction? action,
   }) {
     if (text.isEmpty) {
-      return;
+      return null;
     }
     final message = _BannerMessage(
       id: _nextId++,
       text: text,
       level: level,
       onTap: onTap,
+      action: action,
     );
     if (_merge(message)) {
-      return;
+      return null;
     }
     _buffer.add(message);
     _trimBuffer();
     _processQueue();
+    return message.id;
   }
+
+  void hide(int id) => _dismiss(id);
 
   bool _merge(_BannerMessage message) {
     final entries = _entries;
@@ -169,6 +206,7 @@ class BannerHostState extends State<BannerHost> {
         text: message.text,
         level: message.level,
         onTap: message.onTap,
+        action: message.action,
       );
       _entriesNotifier.value = List<_BannerEntry>.from(entries)
         ..[index] = _BannerEntry(message: merged, visible: true);
@@ -182,10 +220,12 @@ class BannerHostState extends State<BannerHost> {
     while (_buffer.length > _maxBuffered) {
       final dropped =
           _buffer.firstWhereOrNull(
-            (message) => message.level != BannerLevel.error,
+            (message) =>
+                message.level != BannerLevel.error && message.action == null,
           ) ??
           _buffer.first;
       _buffer.remove(dropped);
+      _closed(dropped);
     }
   }
 
@@ -199,7 +239,7 @@ class BannerHostState extends State<BannerHost> {
       final visible = _visibleEntries.toList();
       if (visible.length >= maxVisible) {
         final oldest = visible.last;
-        if (_held.contains(oldest.id) && oldest.message.onTap == null) {
+        if (_held.contains(oldest.id) && !oldest.message.actionable) {
           _hide(oldest.id);
           continue;
         }
@@ -252,25 +292,33 @@ class BannerHostState extends State<BannerHost> {
     _held.clear();
   }
 
-  void _hide(int id) {
+  void _hide(int id, {bool pressed = false}) {
     final entries = _entries;
     final index = entries.indexWhere((entry) => entry.id == id);
     if (index == -1 || !entries[index].visible) {
       return;
     }
     _cancelTimersOf(id);
+    final message = entries[index].message;
     _entriesNotifier.value = List<_BannerEntry>.from(entries)
-      ..[index] = _BannerEntry(message: entries[index].message, visible: false);
+      ..[index] = _BannerEntry(message: message, visible: false);
+    if (!pressed) {
+      _closed(message);
+    }
     _processQueue();
   }
 
-  void _dismiss(int id) {
+  void _dismiss(int id, {bool pressed = false}) {
     if (_draggingId == id) {
       _draggingId = null;
       _resumeTimers();
     }
-    _buffer.removeWhere((message) => message.id == id);
-    _hide(id);
+    final buffered = _buffer.firstWhereOrNull((message) => message.id == id);
+    if (buffered != null) {
+      _buffer.remove(buffered);
+      _closed(buffered);
+    }
+    _hide(id, pressed: pressed);
   }
 
   void _setDragging(int id, bool dragging) {
@@ -335,7 +383,13 @@ class BannerHostState extends State<BannerHost> {
               onTap();
             },
       onDragging: (dragging) => _setDragging(entry.id, dragging),
-      child: _BannerContent(message: message),
+      child: _BannerContent(
+        message: message,
+        onAction: () {
+          _dismiss(entry.id, pressed: true);
+          message.action?.onPressed();
+        },
+      ),
     );
   }
 
@@ -647,13 +701,14 @@ class _BannerSurface extends StatelessWidget {
 }
 
 class _BannerContent extends StatelessWidget {
-  const _BannerContent({required this.message});
+  const _BannerContent({required this.message, required this.onAction});
 
   final _BannerMessage message;
+  final VoidCallback onAction;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final text = Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
@@ -665,6 +720,25 @@ class _BannerContent extends StatelessWidget {
               .copyWith(color: message.level.contentOf(context.colorScheme)),
           overflow: TextOverflow.ellipsis,
         ),
+      ),
+    );
+    final action = message.action;
+    if (action == null) {
+      return text;
+    }
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(end: 6),
+      child: Row(
+        children: [
+          Expanded(child: text),
+          TextButton(
+            onPressed: onAction,
+            style: const ButtonStyle(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+            ),
+            child: Text(action.label),
+          ),
+        ],
       ),
     );
   }
