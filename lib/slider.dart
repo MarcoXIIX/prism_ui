@@ -347,7 +347,9 @@ class _GappedSliderShape extends SliderShape {
   double get height => _thumbHeight;
 
   @override
-  double get thumbInset => _restWidth / 2;
+  // The thumb and the ticks travel between the centers of the round ends, so
+  // a tick sits in the middle of the end and never on its edge.
+  double get thumbInset => _trackHeight / 2;
 
   void _paintTrack(
     Canvas canvas,

@@ -306,12 +306,19 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
           onHorizontalDragCancel: enabled ? _handleCancel : null,
           child: _buildTapTarget(
             enabled: enabled,
-            child: SizedBox.fromSize(
-              size: size,
-              child: AnimatedBuilder(
-                animation: _motion,
-                builder: (context, _) => _buildParts(context, size),
-              ),
+            // A parent may hold the switch shorter than its tap target; the
+            // parts center on the box it really gets.
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final box = constraints.constrain(size);
+                return SizedBox.fromSize(
+                  size: box,
+                  child: AnimatedBuilder(
+                    animation: _motion,
+                    builder: (context, _) => _buildParts(context, box),
+                  ),
+                );
+              },
             ),
           ),
         ),
