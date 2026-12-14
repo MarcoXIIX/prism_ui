@@ -281,21 +281,13 @@ class _SortHandleState extends State<SortHandle> {
   }
 }
 
-const _enterDuration = Duration(milliseconds: 650);
-const _exitDuration = Duration(milliseconds: 420);
+const _enterDuration = AppDuration.long;
+final _exitDuration = AppDuration.exit(AppDuration.long);
 const _handleTravel = 1.0;
 
-final _handleSpring = SpringCurve(
-  SpringDescription.withDurationAndBounce(
-    duration: const Duration(milliseconds: 350),
-    bounce: 0.55,
-  ),
-  seconds: 0.65,
-);
-
-/// The handle springs in from the row's trailing edge, where the card clips
+/// The handle slides in from the row's trailing edge, where the card clips
 /// it, while the trailing it replaces shrinks away and the title gives up the
-/// width; leaving, the handle slides back out before the trailing pops back.
+/// width; leaving, the handle slides back out before the trailing grows back.
 /// Only a change of width relayouts the row: the motion itself is painted,
 /// since a rebuild here would relayout the row from its [LayoutBuilder] and a
 /// fade would put it on a layer of its own.
@@ -464,7 +456,7 @@ class _RenderSortableSlot extends RenderBox
   double get _handleProgress {
     final value = _animation.value;
     return _sorting
-        ? _handleSpring.transform(value)
+        ? AppCurve.enter.transform(value)
         : const Interval(0.55, 1, curve: Curves.easeOut).transform(value);
   }
 
@@ -475,7 +467,7 @@ class _RenderSortableSlot extends RenderBox
         : const Interval(
             0.4,
             1,
-            curve: Curves.easeOutBack,
+            curve: AppCurve.enter,
           ).transform(1 - value);
   }
 
