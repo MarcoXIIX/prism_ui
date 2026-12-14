@@ -2,9 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/fade_through.dart';
 import 'package:prism_ui/loading.dart';
-import 'package:prism_ui/metrics.dart';
 import 'package:prism_ui/motion.dart';
-import 'package:prism_ui/theme_data.dart';
 
 class FadeBox extends StatelessWidget {
   final Widget child;
@@ -16,8 +14,8 @@ class FadeBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final realAlignment = alignment ?? Alignment.center;
     return AnimatedSwitcher(
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
+      switchInCurve: AppCurve.enter,
+      switchOutCurve: AppCurve.exit.flipped,
       layoutBuilder: (currentChild, previousChildren) => Align(
         alignment: realAlignment,
         child: Stack(
@@ -31,7 +29,10 @@ class FadeBox extends StatelessWidget {
           child: FadeTransition(opacity: animation, child: child),
         );
       },
-      duration: context.motionDuration(commonDuration),
+      duration: context.motionDuration(AppDuration.long),
+      reverseDuration: context.motionDuration(
+        AppDuration.exit(AppDuration.long),
+      ),
       child: child,
     );
   }
@@ -47,7 +48,7 @@ class FadeThroughBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final realAlignment = alignment ?? Alignment.centerLeft;
     return PageTransitionSwitcher(
-      duration: context.motionDuration(commonDuration),
+      duration: context.motionDuration(AppDuration.long),
       transitionBuilder: (child, animation, secondaryAnimation) {
         return FadeThroughTransition(
           animation: animation,
@@ -120,8 +121,8 @@ class _FadeScaleEnterBoxState extends State<FadeScaleEnterBox>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: commonDuration);
-    _curve = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
+    _controller = AnimationController(vsync: this, duration: AppDuration.long);
+    _curve = CurvedAnimation(parent: _controller, curve: AppCurve.enter);
     _animation = Tween<double>(begin: 0, end: 1).animate(_curve);
   }
 
@@ -180,7 +181,7 @@ class FadeSlideEnterTransition extends StatelessWidget {
     curve: const Interval(0.0, 0.25),
   );
   static final Animatable<double> _slideInCurve = CurveTween(
-    curve: Easing.emphasizedDecelerate,
+    curve: AppCurve.enter,
   );
 
   @override
@@ -220,7 +221,7 @@ class FadeScaleEnterTransition extends StatelessWidget {
   static final Animatable<double> _scaleInTransition = Tween<double>(
     begin: 0.70,
     end: 1.00,
-  ).chain(CurveTween(curve: Easing.legacyDecelerate));
+  ).chain(CurveTween(curve: AppCurve.enter));
 
   @override
   Widget build(BuildContext context) {

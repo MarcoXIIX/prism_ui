@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/theme_data.dart';
 import 'package:prism_ui/typography.dart';
@@ -59,11 +60,11 @@ class Slider extends StatefulWidget {
 }
 
 class _SliderState extends State<Slider> with SingleTickerProviderStateMixin {
-  static const _activationDuration = Duration(milliseconds: 100);
-
-  late final _activation = AnimationController(
-    vsync: this,
-    duration: _activationDuration,
+  late final _activation = AnimationController(vsync: this);
+  late final _activationCurve = CurvedAnimation(
+    parent: _activation,
+    curve: AppCurve.enter,
+    reverseCurve: AppCurve.exit.flipped,
   );
   late final _actions = <Type, Action<Intent>>{
     _AdjustIntent: CallbackAction<_AdjustIntent>(
@@ -80,7 +81,18 @@ class _SliderState extends State<Slider> with SingleTickerProviderStateMixin {
       _range == 0 ? 0 : ((widget.value - widget.min) / _range).clamp(0.0, 1.0);
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _activation
+      ..duration = context.motionDuration(AppDuration.short)
+      ..reverseDuration = context.motionDuration(
+        AppDuration.exit(AppDuration.short),
+      );
+  }
+
+  @override
   void dispose() {
+    _activationCurve.dispose();
     _activation.dispose();
     super.dispose();
   }
@@ -208,7 +220,7 @@ class _SliderState extends State<Slider> with SingleTickerProviderStateMixin {
                           ),
                       labelColor: context.colorScheme.inverseSurface,
                       textScaler: MediaQuery.textScalerOf(context),
-                      activation: _activation,
+                      activation: _activationCurve,
                     ),
                   ),
                 ),

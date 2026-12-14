@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/icons/icons.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/null_status.dart';
 
 /// Hands a switcher's transition to an [ActivityIndicator.page] inside it, so
@@ -116,7 +117,7 @@ class _ActivityIndicatorState extends State<ActivityIndicator>
 class _Rise extends Animation<double> with AnimationWithParentMixin<double> {
   _Rise(this.parent, this.loop) : _start = parent.value;
 
-  static const _duration = Duration(milliseconds: 240);
+  static const _duration = AppDuration.medium;
 
   @override
   final Animation<double> parent;
@@ -134,7 +135,7 @@ class _Rise extends Animation<double> with AnimationWithParentMixin<double> {
       _done = true;
       return 1;
     }
-    return Curves.easeOutCubic.transform(elapsed / _duration.inMilliseconds);
+    return AppCurve.enter.transform(elapsed / _duration.inMilliseconds);
   }
 }
 
@@ -349,14 +350,12 @@ class LoadingBar extends StatefulWidget {
 class _LoadingBarState extends State<LoadingBar> with TickerProviderStateMixin {
   late final AnimationController _presence = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 240),
-    reverseDuration: const Duration(milliseconds: 200),
     value: widget.active ? 1 : 0,
   )..addStatusListener(_handlePresence);
   late final _height = CurvedAnimation(
     parent: _presence,
-    curve: Curves.easeOutCubic,
-    reverseCurve: Curves.easeInOut,
+    curve: AppCurve.enter,
+    reverseCurve: AppCurve.exit.flipped,
   );
   late final AnimationController _loop = AnimationController(
     vsync: this,
@@ -369,6 +368,16 @@ class _LoadingBarState extends State<LoadingBar> with TickerProviderStateMixin {
     if (widget.active) {
       _loop.repeat();
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _presence
+      ..duration = context.motionDuration(AppDuration.medium)
+      ..reverseDuration = context.motionDuration(
+        AppDuration.exit(AppDuration.medium),
+      );
   }
 
   @override

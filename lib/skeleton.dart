@@ -50,7 +50,7 @@ class SkeletonPill extends StatefulWidget {
 
 class _SkeletonPillState extends State<SkeletonPill>
     with SingleTickerProviderStateMixin {
-  static const _period = Duration(milliseconds: 1600);
+  static const _period = Duration(milliseconds: 2400);
 
   late final AnimationController _controller;
   late final Animation<double> _opacity = _controller.drive(const _Pulse());

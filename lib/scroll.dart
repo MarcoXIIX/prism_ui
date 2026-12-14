@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/scroll_behavior.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
@@ -178,7 +179,7 @@ class _AppScrollbar extends RawScrollbar {
          shape: AppShape.full,
          minThumbLength: _minThumbLength,
          crossAxisMargin: _crossAxisMargin,
-         fadeDuration: const Duration(milliseconds: 250),
+         fadeDuration: AppDuration.medium,
          // Long enough to let go and grab the thumb again before it fades.
          timeToFade: const Duration(milliseconds: 1200),
        );
@@ -206,14 +207,17 @@ class _AppScrollbarState extends RawScrollbarState<_AppScrollbar> {
   @override
   void initState() {
     super.initState();
-    _emphasis = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 120),
-    )..addListener(updateScrollbarPainter);
-    _emphasisCurve = CurvedAnimation(parent: _emphasis, curve: Curves.easeOut);
+    _emphasis = AnimationController(vsync: this)
+      ..addListener(updateScrollbarPainter);
+    _emphasisCurve = CurvedAnimation(
+      parent: _emphasis,
+      curve: AppCurve.enter,
+      reverseCurve: AppCurve.exit.flipped,
+    );
     _presence = AnimationController(
       vsync: this,
       duration: widget.fadeDuration,
+      reverseDuration: AppDuration.exit(widget.fadeDuration),
       value: 1,
     )..addListener(updateScrollbarPainter);
   }
@@ -223,6 +227,11 @@ class _AppScrollbarState extends RawScrollbarState<_AppScrollbar> {
     final theme = Theme.of(context);
     _colorScheme = theme.colorScheme;
     _platform = theme.platform;
+    _emphasis
+      ..duration = context.motionDuration(AppDuration.short)
+      ..reverseDuration = context.motionDuration(
+        AppDuration.exit(AppDuration.short),
+      );
     super.didChangeDependencies();
     _watchSheet();
   }
@@ -601,7 +610,8 @@ class _FloatingScrollbarState extends State<FloatingScrollbar> {
                   child: IgnorePointer(
                     child: AnimatedOpacity(
                       opacity: _hintVisible ? 1 : 0,
-                      duration: const Duration(milliseconds: 150),
+                      duration: AppDuration.medium,
+                      curve: AppCurve.move,
                       onEnd: () {
                         if (!_hintVisible) {
                           setState(() => _hintMounted = false);

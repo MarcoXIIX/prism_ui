@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_region.dart';
 import 'package:prism_ui/shape.dart';
 
@@ -18,7 +19,7 @@ class Checkbox extends StatelessWidget {
   static const _target = 48.0;
   static const _box = 18.0;
   static const _pressRadius = _target / 2 - 4;
-  static const _duration = Duration(milliseconds: 150);
+  static const _duration = AppDuration.medium;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +51,7 @@ class Checkbox extends StatelessWidget {
                 child: TweenAnimationBuilder<double>(
                   tween: Tween(end: checked ? 1 : 0),
                   duration: context.motionDuration(_duration),
-                  curve: Curves.easeOut,
+                  curve: AppCurve.enter,
                   builder: (context, t, _) => CustomPaint(
                     size: const Size.square(_box),
                     painter: _CheckPainter(

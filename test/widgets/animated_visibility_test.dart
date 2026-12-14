@@ -1,8 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prism_ui/animated_visibility.dart';
+import 'package:prism_ui/motion.dart';
 import '../helpers/host_scaffold.dart';
 import '../helpers/test_app.dart';
+
+final _exit = AppDuration.exit(AppDuration.long);
+final _exitHalf = _exit ~/ 2;
 
 void main() {
   testWidgets('releases horizontal layout space throughout the exit', (
@@ -32,14 +36,14 @@ void main() {
     expect(tester.getSize(find.byKey(contentKey)).width, 620);
 
     await tester.pumpWidget(buildApp(false));
-    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(_exitHalf);
 
     final midTransitionWidth = tester.getSize(find.byKey(visibilityKey)).width;
     final midContentWidth = tester.getSize(find.byKey(contentKey)).width;
     expect(midTransitionWidth, allOf(greaterThan(0), lessThan(180)));
     expect(midContentWidth, allOf(greaterThan(620), lessThan(800)));
 
-    await tester.pump(const Duration(milliseconds: 149));
+    await tester.pump(_exit - _exitHalf - const Duration(milliseconds: 1));
     final nearEndContentWidth = tester.getSize(find.byKey(contentKey)).width;
     expect(tester.getSize(find.byKey(visibilityKey)).width, greaterThan(0));
 
@@ -78,7 +82,7 @@ void main() {
     expect(tester.getSize(find.byKey(contentKey)).height, 520);
 
     await tester.pumpWidget(buildApp(false));
-    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(_exitHalf);
 
     final midTransitionHeight = tester
         .getSize(find.byKey(visibilityKey))
@@ -87,7 +91,7 @@ void main() {
     expect(midTransitionHeight, allOf(greaterThan(0), lessThan(80)));
     expect(midContentHeight, allOf(greaterThan(520), lessThan(600)));
 
-    await tester.pump(const Duration(milliseconds: 149));
+    await tester.pump(_exit - _exitHalf - const Duration(milliseconds: 1));
     final nearEndContentHeight = tester.getSize(find.byKey(contentKey)).height;
 
     await tester.pump(const Duration(milliseconds: 2));
@@ -226,18 +230,20 @@ void main() {
 
     await tester.pumpWidget(buildApp(false));
     await tester.pumpWidget(buildApp(true));
-    await tester.pump(const Duration(milliseconds: 75));
-    expect(opacity(), greaterThan(0.6));
-
-    await tester.pump(const Duration(milliseconds: 225));
-    await tester.pumpWidget(buildApp(false));
-    await tester.pump(const Duration(milliseconds: 75));
-    expect(opacity(), greaterThan(0.75));
-
-    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(AppDuration.long ~/ 4);
     expect(opacity(), greaterThan(0.5));
 
-    await tester.pump(const Duration(milliseconds: 74));
+    await tester.pump(AppDuration.long);
+    await tester.pumpWidget(buildApp(false));
+    await tester.pump(_exit ~/ 4);
+    expect(opacity(), greaterThan(0.75));
+
+    await tester.pump(_exitHalf);
+    expect(opacity(), greaterThan(0.5));
+
+    await tester.pump(
+      _exit - _exit ~/ 4 - _exitHalf - const Duration(milliseconds: 1),
+    );
     expect(opacity(), lessThan(0.1));
   });
 
@@ -296,7 +302,7 @@ void main() {
     final visiblePosition = tester.getTopLeft(find.byKey(contentKey));
 
     await tester.pumpWidget(buildApp(false));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(_exit * 0.75);
 
     final exitingPosition = tester.getTopLeft(find.byKey(contentKey));
     expect(exitingPosition.dx, closeTo(visiblePosition.dx, 0.01));

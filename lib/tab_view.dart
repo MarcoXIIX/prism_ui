@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 
-const kTabScrollDuration = Duration(milliseconds: 300);
+const kTabScrollDuration = AppDuration.long;
 
 class TabController extends ChangeNotifier {
   TabController({
@@ -74,7 +76,7 @@ class TabController extends ChangeNotifier {
   bool get indexIsChanging => _indexIsChangingCount != 0;
   int _indexIsChangingCount = 0;
 
-  void animateTo(int value, {Duration? duration, Curve curve = Curves.ease}) {
+  void animateTo(int value, {Duration? duration, Curve curve = AppCurve.move}) {
     _changeIndex(value, duration: duration ?? _animationDuration, curve: curve);
   }
 
@@ -257,9 +259,13 @@ class _TabBarViewState extends State<TabBarView> {
     final adjacentDestination =
         (_currentIndex! - _controller!.previousIndex).abs() == 1;
     if (adjacentDestination) {
-      _warpToAdjacentTab(_controller!.animationDuration);
+      _warpToAdjacentTab(
+        context.motionDuration(_controller!.animationDuration),
+      );
     } else {
-      _warpToNonAdjacentTab(_controller!.animationDuration);
+      _warpToNonAdjacentTab(
+        context.motionDuration(_controller!.animationDuration),
+      );
     }
   }
 
@@ -270,7 +276,7 @@ class _TabBarViewState extends State<TabBarView> {
       await _animateToPage(
         _currentIndex!,
         duration: duration,
-        curve: Curves.ease,
+        curve: AppCurve.move,
       );
     }
     if (mounted) {
@@ -311,7 +317,7 @@ class _TabBarViewState extends State<TabBarView> {
       await _animateToPage(
         _currentIndex!,
         duration: duration,
-        curve: Curves.ease,
+        curve: AppCurve.move,
       );
     }
 

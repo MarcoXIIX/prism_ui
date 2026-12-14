@@ -41,8 +41,8 @@ void main() {
           .first,
     );
     expect(material.color, const Color(0xFFF44336));
-    expect(controller.duration, const Duration(milliseconds: 300));
-    expect(controller.reverseDuration, const Duration(milliseconds: 200));
+    expect(controller.duration, AppDuration.long);
+    expect(controller.reverseDuration, AppDuration.exit(AppDuration.long));
   });
 
   testWidgets(

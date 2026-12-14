@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 
 /// Makes a widget pressable: tap, hover, focus and keyboard activation, with
 /// the plain state layer [overlay] paints over [fill] inside [shape]. A widget
@@ -80,7 +81,7 @@ class _StateOverlay implements WidgetStateProperty<Color?> {
 }
 
 class _PressRegionState extends State<PressRegion> {
-  static const _overlayFade = Duration(milliseconds: 50);
+  static const _overlayFade = AppDuration.short;
 
   late final _actions = <Type, Action<Intent>>{
     ActivateIntent: CallbackAction<ActivateIntent>(
@@ -146,7 +147,8 @@ class _PressRegionState extends State<PressRegion> {
     final shape = widget.shape ?? const RoundedSuperellipseBorder();
     final overlay = TweenAnimationBuilder<Color?>(
       tween: ColorTween(end: _overlayColor(context) ?? const Color(0x00000000)),
-      duration: _overlayFade,
+      duration: context.motionDuration(_overlayFade),
+      curve: AppCurve.move,
       builder: (context, color, child) =>
           CustomPaint(painter: _OverlayPainter(color, shape), child: child),
       child: widget.child,

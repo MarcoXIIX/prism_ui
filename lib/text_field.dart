@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/input_border.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/navigation_dock.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/text_loupe.dart';
@@ -19,7 +20,7 @@ const _minFieldHeight = 48.0;
 const _inputGap = 4.0;
 const _subtextGap = 4.0;
 const _iconToInputGap = 4.0;
-const _borderDuration = Duration(milliseconds: 167);
+const _borderDuration = AppDuration.short;
 const _hintFade = Duration(milliseconds: 20);
 
 typedef InputCounterWidgetBuilder =
@@ -425,15 +426,20 @@ class InputDecorator extends StatelessWidget {
     );
   }
 
-  Widget? _affix(Widget? widget, String? text, TextStyle style) {
+  Widget? _affix(
+    BuildContext context,
+    Widget? widget,
+    String? text,
+    TextStyle style,
+  ) {
     final content = widget ?? (text == null ? null : Text(text, style: style));
     if (content == null) {
       return null;
     }
     return AnimatedOpacity(
       opacity: isEmpty ? 0 : 1,
-      duration: _borderDuration,
-      curve: Curves.fastOutSlowIn,
+      duration: context.motionDuration(_borderDuration),
+      curve: AppCurve.move,
       child: DefaultTextStyle.merge(style: style, child: content),
     );
   }
@@ -572,11 +578,13 @@ class InputDecorator extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ));
     final prefix = _affix(
+      context,
       decoration.prefix,
       decoration.prefixText,
       variant.merge(decoration.prefixStyle),
     );
     final suffix = _affix(
+      context,
       decoration.suffix,
       decoration.suffixText,
       variant.merge(decoration.suffixStyle),
@@ -719,8 +727,8 @@ class _FadeIn extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: context.motionDuration(_borderDuration),
-      curve: Curves.fastOutSlowIn,
+      duration: context.motionDuration(AppDuration.medium),
+      curve: AppCurve.enter,
       builder: (context, t, child) => Opacity(
         opacity: t,
         child: FractionalTranslation(
@@ -758,7 +766,7 @@ class _Container extends StatelessWidget {
     return TweenAnimationBuilder<ShapeBorder?>(
       tween: _BorderTween(end: border),
       duration: context.motionDuration(_borderDuration),
-      curve: Curves.fastOutSlowIn,
+      curve: AppCurve.move,
       builder: (context, value, child) => CustomPaint(
         painter: _ContainerPainter(
           border: value ?? border,

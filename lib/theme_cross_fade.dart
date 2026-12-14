@@ -3,6 +3,7 @@ import 'dart:ui' as ui show Image;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/theme_data.dart';
 
 /// Switches the theme in one frame and fades the frame before it out on top,
@@ -27,6 +28,10 @@ class _ThemeCrossFadeState extends State<ThemeCrossFade>
     vsync: this,
     duration: widget.duration,
   )..addStatusListener(_handleStatus);
+  late final _progress = CurvedAnimation(
+    parent: _controller,
+    curve: AppCurve.move,
+  );
   final _fadeKey = GlobalKey();
   ThemeData? _theme;
   ui.Image? _snapshot;
@@ -82,6 +87,7 @@ class _ThemeCrossFadeState extends State<ThemeCrossFade>
 
   @override
   void dispose() {
+    _progress.dispose();
     _controller.dispose();
     _drop();
     super.dispose();
@@ -93,7 +99,7 @@ class _ThemeCrossFadeState extends State<ThemeCrossFade>
       key: _fadeKey,
       snapshot: _snapshot,
       snapshotSize: _snapshotSize,
-      progress: _controller,
+      progress: _progress,
       child: RepaintBoundary(child: widget.child),
     );
   }

@@ -11,7 +11,6 @@ import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/inherited.dart';
 import 'package:prism_ui/l10n.dart';
 import 'package:prism_ui/loading.dart';
-import 'package:prism_ui/metrics.dart';
 import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/navigator.dart';
 import 'package:prism_ui/theme_data.dart';
@@ -71,7 +70,7 @@ class NullStatusSwitcher extends StatefulWidget {
 }
 
 class _NullStatusSwitcherState extends State<NullStatusSwitcher> {
-  static const _exitDuration = Duration(milliseconds: 150);
+  static final _exitDuration = AppDuration.exit(AppDuration.long);
   static const _loadingStatusDelay = Duration(milliseconds: 400);
 
   late bool _loaded = !widget.isLoading;
@@ -123,10 +122,10 @@ class _NullStatusSwitcherState extends State<NullStatusSwitcher> {
       (false, _) => _NullStatusSlot.content,
     };
     return AnimatedSwitcher(
-      duration: context.motionDuration(commonDuration),
+      duration: context.motionDuration(AppDuration.long),
       reverseDuration: context.motionDuration(_exitDuration),
-      switchInCurve: Easing.emphasizedDecelerate,
-      switchOutCurve: Curves.easeIn,
+      switchInCurve: AppCurve.enter,
+      switchOutCurve: AppCurve.exit.flipped,
       layoutBuilder: (currentChild, previousChildren) => Align(
         alignment: Alignment.center,
         child: Stack(
@@ -596,13 +595,13 @@ class _IllustrationPainter extends CustomPainter {
           (
             scale: lerpDouble(0.5, 1, _phase(t, 0.1, 0.55, AppCurve.enter))!,
             rise: 0,
-            fill: _phase(t, 0.2, 0.6, Curves.easeInOutCubic),
+            fill: _phase(t, 0.2, 0.6, AppCurve.move),
             alpha: _phase(t, 0.1, 0.3),
           ),
         );
       case _Entrance.morph:
         _ShapePose morphed(double begin, double end) {
-          final morph = _phase(t, begin, end, Curves.easeInOutCubic);
+          final morph = _phase(t, begin, end, AppCurve.move);
           return (
             scale: lerpDouble(
               0.5,
@@ -619,7 +618,7 @@ class _IllustrationPainter extends CustomPainter {
           (
             scale: lerpDouble(0.8, 1, rise)!,
             rise: 0.14 * (1 - rise),
-            fill: _phase(t, 0.3, 0.7, Curves.easeInOutCubic),
+            fill: _phase(t, 0.3, 0.7, AppCurve.move),
             alpha: _phase(t, 0.2, 0.35),
           ),
         );
@@ -633,7 +632,7 @@ class _IllustrationPainter extends CustomPainter {
           (
             scale: _phase(t, 0.15, 0.7, AppCurve.enter),
             rise: 0,
-            fill: _phase(t, 0.3, 0.7, Curves.easeInOutCubic),
+            fill: _phase(t, 0.3, 0.7, AppCurve.move),
             alpha: _phase(t, 0.15, 0.25),
           ),
         );
@@ -662,7 +661,7 @@ class _IllustrationPainter extends CustomPainter {
         );
       case _Entrance.orbit:
         final begin = 0.3 + index * 0.1;
-        final travel = _phase(t, begin, begin + 0.4, Curves.easeOutCubic);
+        final travel = _phase(t, begin, begin + 0.4, AppCurve.enter);
         return (
           scale: _phase(t, begin, begin + 0.3, AppCurve.enter),
           drift: lerpDouble(0.55, 1, travel)!,

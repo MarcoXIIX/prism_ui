@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/motion.dart';
 
 class _ChildEntry {
   _ChildEntry({
@@ -41,7 +42,7 @@ typedef PageTransitionSwitcherTransitionBuilder =
 class PageTransitionSwitcher extends StatefulWidget {
   const PageTransitionSwitcher({
     super.key,
-    this.duration = const Duration(milliseconds: 300),
+    this.duration = AppDuration.long,
     this.reverse = false,
     required this.transitionBuilder,
     this.layoutBuilder = defaultLayoutBuilder,
@@ -282,9 +283,7 @@ class _ZoomedFadeIn extends StatelessWidget {
   final Widget? child;
   final Animation<double> animation;
 
-  static final CurveTween _inCurve = CurveTween(
-    curve: const Cubic(0.0, 0.0, 0.2, 1.0),
-  );
+  static final CurveTween _inCurve = CurveTween(curve: AppCurve.enter);
   static final TweenSequence<double> _scaleIn =
       TweenSequence<double>(<TweenSequenceItem<double>>[
         TweenSequenceItem<double>(
@@ -323,9 +322,7 @@ class _FadeOut extends StatelessWidget {
   final Widget? child;
   final Animation<double> animation;
 
-  static final CurveTween _outCurve = CurveTween(
-    curve: const Cubic(0.4, 0.0, 1.0, 1.0),
-  );
+  static final CurveTween _outCurve = CurveTween(curve: AppCurve.exit);
   static final TweenSequence<double> _fadeOutOpacity =
       TweenSequence<double>(<TweenSequenceItem<double>>[
         TweenSequenceItem<double>(

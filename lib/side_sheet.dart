@@ -4,15 +4,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/l10n.dart';
 import 'package:prism_ui/color.dart';
+import 'package:prism_ui/context.dart';
 import 'package:prism_ui/drag_back.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/sheet_navigator.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
 
-const Duration _sideSheetEnterDuration = Duration(milliseconds: 300);
-const Duration _sideSheetExitDuration = Duration(milliseconds: 200);
-const Curve _sideSheetCurve = Easing.standardDecelerate;
+const Duration _sideSheetEnterDuration = AppDuration.long;
+final Duration _sideSheetExitDuration = AppDuration.exit(AppDuration.long);
+const Curve _sideSheetCurve = AppCurve.enter;
 
 const double _minWidth = 360;
 const double _maxWidth = 560;
@@ -272,6 +274,7 @@ class _ModalSideSheetState<T> extends State<_ModalSideSheet<T>> {
     final width = _widthFor(MediaQuery.sizeOf(context).width);
 
     final route = widget.route;
+    final reduceMotion = context.disableAnimations;
     return AnimatedBuilder(
       animation: route.animation!,
       child: route.dragBackDetector(
@@ -282,7 +285,9 @@ class _ModalSideSheetState<T> extends State<_ModalSideSheet<T>> {
       ),
       builder: (BuildContext context, Widget? child) {
         final curve = route.isDragBackActive ? Curves.linear : _sideSheetCurve;
-        final double animationValue = curve.transform(route.animation!.value);
+        final still = reduceMotion && !route.isDragBackActive;
+        final value = route.animation!.value;
+        final double animationValue = still ? 1 : curve.transform(value);
         return Semantics(
           scopesRoute: true,
           namesRoute: true,
@@ -297,7 +302,7 @@ class _ModalSideSheetState<T> extends State<_ModalSideSheet<T>> {
               },
               animationValue: animationValue,
               width: width,
-              child: child,
+              child: still ? Opacity(opacity: value, child: child) : child,
             ),
           ),
         );

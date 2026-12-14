@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/card_surface.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/focus.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_sparkle.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
@@ -88,7 +89,7 @@ class _PressSurfaceState extends State<PressSurface>
     with TickerProviderStateMixin {
   // UIScrollView holds a touch this long before a cell highlights.
   static const _revealDelay = Duration(milliseconds: 150);
-  static const _lookDuration = Duration(milliseconds: 200);
+  static const _lookDuration = AppDuration.medium;
   static const _tintRelease = Duration(milliseconds: 250);
   static const _inkFade = Duration(milliseconds: 200);
 
@@ -374,7 +375,7 @@ class _PressSurfaceState extends State<PressSurface>
       foreground: Color.lerp(from.foreground, current.foreground, progress),
     );
     final motion = _lookMotion ??= AnimationController(vsync: this);
-    _lookCurve ??= CurvedAnimation(parent: motion, curve: Curves.fastOutSlowIn);
+    _lookCurve ??= CurvedAnimation(parent: motion, curve: AppCurve.move);
     motion
       ..duration = context.motionDuration(_lookDuration)
       ..forward(from: 0);

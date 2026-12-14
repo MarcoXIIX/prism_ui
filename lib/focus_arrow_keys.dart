@@ -72,11 +72,7 @@ class _RemoteArrowKeysState extends State<_RemoteArrowKeys> {
       if (duration == Duration.zero) {
         position.jumpTo(target);
       } else {
-        position.animateTo(
-          target,
-          duration: duration,
-          curve: Curves.easeOutCubic,
-        );
+        position.animateTo(target, duration: duration, curve: AppCurve.move);
       }
     });
   }

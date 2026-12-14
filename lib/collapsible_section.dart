@@ -5,6 +5,7 @@ import 'package:prism_ui/builder.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/item_position.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/prism_list.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
@@ -104,9 +105,15 @@ class _SliverCollapsibleGroupsState extends State<SliverCollapsibleGroups>
       !collapsible || widget.initiallyExpanded != _toggled.contains(key);
 
   void _move(Object key, {required bool open}) {
+    if (context.disableAnimations) {
+      _motions.remove(key)?.dispose();
+      _controllers.remove(key)?.dispose();
+      return;
+    }
     final controller = _controllers[key] ??= AnimationController(
       vsync: this,
       duration: UnfoldEntryTransition.duration,
+      reverseDuration: UnfoldEntryTransition.reverseDuration,
       value: open ? 0 : 1,
     )..addStatusListener((status) => _settle(key, status));
     _motions[key] ??= UnfoldEntryTransition.curveOf(controller);
@@ -367,7 +374,8 @@ class _CollapsibleHeaderState extends State<CollapsibleHeader> {
 /// An entry unfolding from under its list's header; the entries nearest the
 /// middle of the [visibleCount] that fit on screen fade in first.
 class UnfoldEntryTransition extends StatelessWidget {
-  static const duration = Duration(milliseconds: 240);
+  static const duration = AppDuration.medium;
+  static final reverseDuration = AppDuration.exit(duration);
   static const _fade = 0.5;
 
   final Animation<double> animation;
@@ -386,8 +394,8 @@ class UnfoldEntryTransition extends StatelessWidget {
   static CurvedAnimation curveOf(AnimationController controller) =>
       CurvedAnimation(
         parent: controller,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeInCubic,
+        curve: AppCurve.enter,
+        reverseCurve: AppCurve.exit.flipped,
       );
 
   @override

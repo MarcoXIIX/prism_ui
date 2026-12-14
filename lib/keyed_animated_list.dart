@@ -1,9 +1,11 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/prism_list.dart';
 
-const _defaultDuration = Duration(milliseconds: 300);
+const _defaultDuration = AppDuration.long;
 
 // Rows sized towards zero all fit the viewport, so each one is laid out.
 const _maxAnimatedChanges = 50;
@@ -65,11 +67,11 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
         });
   late final CurvedAnimation _entering = CurvedAnimation(
     parent: _transition,
-    curve: Curves.easeOutCubic,
+    curve: AppCurve.enter,
   );
   late final CurvedAnimation _leaving = CurvedAnimation(
     parent: ReverseAnimation(_transition),
-    curve: Curves.easeInCubic,
+    curve: AppCurve.exit.flipped,
   );
 
   @override
@@ -116,6 +118,12 @@ class _KeyedAnimatedListState<T> extends State<KeyedAnimatedList<T>>
     if (_transition.isAnimating) {
       _transition.stop();
       _settle();
+    }
+    if (context.disableAnimations) {
+      setState(() {
+        _entries = [for (final item in items) _Entry(widget.keyOf(item), item)];
+      });
+      return;
     }
     final oldByKey = {for (final entry in _entries) entry.key: entry};
     final newKeys = {for (final item in items) widget.keyOf(item)};
@@ -385,7 +393,7 @@ class _RenderSlideOnMove extends RenderProxyBox {
     if (!_controller.isAnimating) {
       return 0;
     }
-    return _delta * (1 - Curves.easeOutCubic.transform(_controller.value));
+    return _delta * (1 - AppCurve.move.transform(_controller.value));
   }
 
   @override

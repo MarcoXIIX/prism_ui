@@ -82,7 +82,8 @@ class EditMenuRoute extends PopupRoute<void> {
   Duration get transitionDuration => const Duration(milliseconds: 405);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 150);
+  Duration get reverseTransitionDuration =>
+      AppDuration.exit(AppDuration.medium);
 
   @override
   Widget buildModalBarrier() => const SizedBox.shrink();
@@ -124,7 +125,7 @@ class _EditMenuState extends State<_EditMenu>
   late final _opened = CurvedAnimation(
     parent: widget.animation,
     curve: _openCurve,
-    reverseCurve: Curves.easeIn,
+    reverseCurve: AppCurve.exit.flipped,
   );
 
   // Stable, as a builder listening anew during the close would reach

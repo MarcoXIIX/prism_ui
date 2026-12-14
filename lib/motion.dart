@@ -18,8 +18,8 @@ abstract final class AppCurve {
   static const move = Curves.easeInOutCubic;
 }
 
-const fadeTabDuration = Duration(milliseconds: 220);
-const fadeTabCurve = Curves.easeInOut;
+const fadeTabDuration = AppDuration.medium;
+const fadeTabCurve = AppCurve.move;
 
 /// Plays [spring] over the first [seconds] of an animation, easing out the
 /// remaining residual so the curve still ends exactly at 1.

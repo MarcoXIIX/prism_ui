@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/metrics.dart';
+import 'package:prism_ui/motion.dart';
 
 part 'focus_arrow_keys.dart';
 part 'focus_keyboard.dart';

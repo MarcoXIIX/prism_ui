@@ -184,6 +184,7 @@ class _SortHandleState extends State<SortHandle> {
           context,
           alignmentPolicy: policy,
           duration: context.motionDuration(kThemeAnimationDuration),
+          curve: AppCurve.move,
         );
       }
     });
@@ -251,6 +252,7 @@ class _SortHandleState extends State<SortHandle> {
               child: Center(
                 child: AnimatedContainer(
                   duration: context.motionDuration(kThemeAnimationDuration),
+                  curve: AppCurve.move,
                   width: dimension - 8,
                   height: dimension - 8,
                   decoration: ShapeDecoration(

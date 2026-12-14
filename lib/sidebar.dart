@@ -7,6 +7,7 @@ import 'package:prism_ui/context.dart';
 import 'package:prism_ui/divider.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/l10n.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_region.dart';
 import 'package:prism_ui/scroll_behavior.dart';
 import 'package:prism_ui/shape.dart';
@@ -26,8 +27,8 @@ const _iconSize = 24.0;
 const _labelGap = 12.0;
 const _indicatorWidth = 3.0;
 const _indicatorHeight = 16.0;
-const _expandDuration = Duration(milliseconds: 250);
-const _indicatorDuration = Duration(milliseconds: 320);
+const _expandDuration = AppDuration.long;
+const _indicatorDuration = AppDuration.long;
 final _itemShape = AppShape.all(10);
 
 class SidebarDestination {
@@ -69,12 +70,22 @@ class _NavigationSidebarState extends State<NavigationSidebar>
   final _overlayController = OverlayPortalController();
   late final AnimationController _overlayExpansion = AnimationController(
     vsync: this,
-    duration: _expandDuration,
   );
   late final CurvedAnimation _overlayProgress = CurvedAnimation(
     parent: _overlayExpansion,
-    curve: Easing.standard,
+    curve: AppCurve.enter,
+    reverseCurve: AppCurve.exit.flipped,
   );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _overlayExpansion
+      ..duration = context.motionDuration(_expandDuration)
+      ..reverseDuration = context.motionDuration(
+        AppDuration.exit(_expandDuration),
+      );
+  }
 
   @override
   void didUpdateWidget(covariant NavigationSidebar oldWidget) {
@@ -148,8 +159,8 @@ class _NavigationSidebarState extends State<NavigationSidebar>
       child: SafeArea(
         child: TweenAnimationBuilder<double>(
           tween: Tween(end: widget.expanded ? 1.0 : 0.0),
-          duration: _expandDuration,
-          curve: Easing.standard,
+          duration: context.motionDuration(_expandDuration),
+          curve: AppCurve.move,
           builder: (context, progress, _) => _SidebarPane(
             progress: progress,
             windowControls: widget.windowControls,
@@ -515,10 +526,15 @@ class _SelectionIndicatorState extends State<_SelectionIndicator>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: _indicatorDuration,
     value: 1,
   );
   late int _from = widget.index;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller.duration = context.motionDuration(_indicatorDuration);
+  }
 
   @override
   void didUpdateWidget(covariant _SelectionIndicator oldWidget) {
@@ -546,10 +562,8 @@ class _SelectionIndicatorState extends State<_SelectionIndicator>
         final t = _controller.value;
         final from = _topOf(_from);
         final to = _topOf(widget.index);
-        final lead = Curves.easeOutCubic.transform(math.min(1, t / 0.6));
-        final trail = Curves.easeInOutCubic.transform(
-          math.max(0, (t - 0.35) / 0.65),
-        );
+        final lead = AppCurve.enter.transform(math.min(1, t / 0.6));
+        final trail = AppCurve.move.transform(math.max(0, (t - 0.35) / 0.65));
         final (top, bottom) = to >= from
             ? (lerpDouble(from, to, trail)!, lerpDouble(from, to, lead)!)
             : (lerpDouble(from, to, lead)!, lerpDouble(from, to, trail)!);

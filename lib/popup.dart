@@ -15,7 +15,6 @@ import 'package:prism_ui/color.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/divider.dart';
 import 'package:prism_ui/icons/icons.dart';
-import 'package:prism_ui/metrics.dart';
 import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_region.dart';
 import 'package:prism_ui/press_surface.dart';
@@ -1673,16 +1672,16 @@ class PopupValueText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duration = context.motionDuration(commonDuration);
+    final duration = context.motionDuration(AppDuration.medium);
     return AnimatedSize(
       duration: duration,
-      curve: Curves.easeOutCubic,
+      curve: AppCurve.move,
       alignment: alignment,
       clipBehavior: Clip.none,
       child: AnimatedSwitcher(
         duration: duration,
-        switchInCurve: const Interval(0.3, 1, curve: Curves.easeOut),
-        switchOutCurve: const Interval(0.6, 1, curve: Curves.easeIn),
+        switchInCurve: const Interval(0.3, 1, curve: AppCurve.enter),
+        switchOutCurve: Interval(0.6, 1, curve: AppCurve.exit.flipped),
         transitionBuilder: _transition,
         // The old value takes no room, so the button sizes to the new one
         // and AnimatedSize eases it there while both are showing.

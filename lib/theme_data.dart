@@ -4,12 +4,13 @@ import 'package:flutter/foundation.dart' show defaultTargetPlatform, immutable;
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 import 'package:prism_ui/color_scheme.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/surface.dart';
 
 export 'package:prism_ui/color_scheme.dart';
 
 const kMinInteractiveDimension = 48.0;
-const kThemeAnimationDuration = Duration(milliseconds: 200);
+const kThemeAnimationDuration = AppDuration.medium;
 
 enum ThemeMode { system, light, dark }
 

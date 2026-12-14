@@ -1,9 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:prism_ui/theme_data.dart';
-
-const _transitionDuration = Duration(milliseconds: 300);
+import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 
 enum _VisibilityMotion {
   sidebar(
@@ -64,15 +63,23 @@ class _AnimatedVisibilityState extends State<AnimatedVisibility>
     _includeChild = widget.visible;
     _controller = AnimationController(
       value: widget.visible ? 1 : 0,
-      duration: _transitionDuration,
-      reverseDuration: _transitionDuration,
       vsync: this,
     )..addStatusListener(_handleAnimationStatus);
     _animation = CurvedAnimation(
       parent: _controller,
-      curve: Easing.standardDecelerate,
-      reverseCurve: const FlippedCurve(Easing.standardAccelerate),
+      curve: AppCurve.enter,
+      reverseCurve: AppCurve.exit.flipped,
     );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _controller
+      ..duration = context.motionDuration(AppDuration.long)
+      ..reverseDuration = context.motionDuration(
+        AppDuration.exit(AppDuration.long),
+      );
   }
 
   @override

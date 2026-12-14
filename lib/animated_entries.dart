@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/item_position.dart';
 import 'package:prism_ui/metrics.dart';
+import 'package:prism_ui/motion.dart';
 
 import 'inherited.dart';
 import 'list.dart';
@@ -131,7 +132,7 @@ List<T> keepLeaving<T>(
 
 class EntryTransition extends StatelessWidget {
   static final _fade = CurveTween(curve: const Interval(0.5, 1));
-  static final _size = CurveTween(curve: Curves.easeInOutCubic);
+  static final _size = CurveTween(curve: AppCurve.move);
 
   final Animation<double>? animation;
   final bool leaving;

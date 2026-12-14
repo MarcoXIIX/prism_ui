@@ -80,8 +80,10 @@ void main() {
     await tester.pump();
     expect(await pixel(tester), isColor(_red));
 
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(await pixel(tester), isColor(Color.lerp(_red, _blue, 0.5)!));
+    await tester.pump(kThemeAnimationDuration ~/ 2);
+    final midway = await pixel(tester);
+    expect(midway.r, inExclusiveRange(0.25, 0.75));
+    expect(midway.r + midway.b, closeTo(1, 2 / 255));
 
     await tester.pumpAndSettle();
     expect(await pixel(tester), isColor(_blue));

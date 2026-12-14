@@ -7,14 +7,15 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 import 'package:prism_ui/common_button.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/theme_data.dart';
 
 part 'liquid_glass_capture.dart';
 
 const _shaderAsset = 'packages/prism_ui/shaders/liquid_glass.frag';
-const _glowIn = Duration(milliseconds: 120);
-const _glowOut = Duration(milliseconds: 360);
+const _glowIn = AppDuration.short;
+final _glowOut = AppDuration.exit(AppDuration.long);
 const double _glowSpread = 3;
 const _profileTurns = 64;
 // kLine in shaders/liquid_glass.frag.
@@ -798,7 +799,7 @@ class LiquidGlass extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: pressed ? 1 : 0),
       duration: context.motionDuration(pressed ? _glowIn : _glowOut),
-      curve: Curves.easeOut,
+      curve: pressed ? AppCurve.enter : AppCurve.exit,
       builder: (context, press, child) => _LiquidGlassPane(
         group: group,
         style: style,

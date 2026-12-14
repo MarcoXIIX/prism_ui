@@ -2,8 +2,10 @@ import 'dart:math';
 import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/context.dart';
 import 'package:prism_ui/icons/icons.dart';
 import 'package:prism_ui/inherited.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/surface.dart';
 
 class ExpandIcon extends StatefulWidget {
@@ -23,19 +25,22 @@ class _ExpandIconState extends State<ExpandIcon>
   static final Animatable<double> _iconTurnTween = Tween<double>(
     begin: 0.0,
     end: 0.5,
-  ).chain(CurveTween(curve: Curves.fastOutSlowIn));
+  ).chain(CurveTween(curve: AppCurve.move));
 
   @override
   void initState() {
     super.initState();
-    _animationController = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
+    _animationController = AnimationController(vsync: this);
     _iconTurns = _animationController.drive(_iconTurnTween);
     if (widget.expand) {
       _animationController.value = pi;
     }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _animationController.duration = context.motionDuration(AppDuration.medium);
   }
 
   @override
@@ -76,7 +81,7 @@ Widget commonProxyDecorator(
   return AnimatedBuilder(
     animation: animation,
     builder: (_, Widget? child) {
-      final double animValue = Curves.easeInOut.transform(animation.value);
+      final double animValue = AppCurve.move.transform(animation.value);
       final double scale = lerpDouble(1, 1.02, animValue)!;
       // The lifted row leaves the page, and its text style, for the overlay.
       return ProxyDecoratorProvider(

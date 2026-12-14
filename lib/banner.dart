@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/liquid_glass.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
@@ -23,7 +24,7 @@ const _bannerInset = 8.0;
 const _bannerMaxWidth = 556.0;
 const _bannerMinHeight = 52.0;
 const _dropSpring = SpringDescription(mass: 1, stiffness: 256, damping: 27.2);
-const _exitDuration = Duration(milliseconds: 170);
+final _exitDuration = AppDuration.exit(AppDuration.medium);
 const _dismissVelocity = 700.0;
 const _dismissFraction = 0.5;
 const _pullExtent = 40.0;
@@ -448,7 +449,7 @@ class _BannerState extends State<_Banner> with TickerProviderStateMixin {
     super.initState();
     _drop = AnimationController.unbounded(vsync: this);
     _drag = AnimationController.unbounded(vsync: this);
-    _fade = AnimationController(value: 1, duration: _exitDuration, vsync: this);
+    _fade = AnimationController(value: 1, vsync: this);
     _motion = Listenable.merge([_drop, _drag]);
     if (widget.visible) {
       _settle(_drop, from: 0, to: 1);
@@ -487,11 +488,12 @@ class _BannerState extends State<_Banner> with TickerProviderStateMixin {
 
   Future<void> _exit() async {
     _drag.stop();
+    final duration = context.motionDuration(_exitDuration);
     if (widget.stacked) {
-      _fade.animateBack(0, curve: Curves.easeIn);
+      _fade.animateBack(0, duration: duration, curve: AppCurve.exit);
     }
     await _drop
-        .animateTo(0, duration: _exitDuration, curve: Curves.easeIn)
+        .animateTo(0, duration: duration, curve: AppCurve.exit)
         .orCancel
         .catchError((_) {});
     if (mounted) {

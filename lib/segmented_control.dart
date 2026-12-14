@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/card_surface.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_surface.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
@@ -37,8 +38,8 @@ class SegmentedControl<T> extends StatelessWidget {
         children: [
           if (index >= 0)
             AnimatedAlign(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutCubic,
+              duration: context.motionDuration(AppDuration.medium),
+              curve: AppCurve.move,
               alignment: AlignmentDirectional(
                 count == 1 ? 0 : index * 2 / (count - 1) - 1,
                 0,
@@ -71,7 +72,8 @@ class SegmentedControl<T> extends StatelessWidget {
                         : () => onChanged(option),
                     child: Center(
                       child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 200),
+                        duration: context.motionDuration(AppDuration.medium),
+                        curve: AppCurve.move,
                         style: AppTextStyle.subheadline
                             .of(context, emphasized: option == value)
                             .copyWith(

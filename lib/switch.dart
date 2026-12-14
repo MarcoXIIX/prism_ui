@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/liquid_glass.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
@@ -38,8 +39,8 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
   static const _midThumb = Size(34, 22);
   static const _heldThumb = 40.0;
   static const _heldStretch = Offset(10, -2);
-  static const _toggleDuration = Duration(milliseconds: 300);
-  static const _pressDuration = Duration(milliseconds: 150);
+  static const _toggleDuration = AppDuration.medium;
+  static const _pressDuration = AppDuration.short;
   static const _tapLift = Duration(milliseconds: 200);
 
   late final _toggle = AnimationController(
@@ -49,8 +50,8 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
   );
   late final _position = CurvedAnimation(
     parent: _toggle,
-    curve: Curves.easeOutBack,
-    reverseCurve: Curves.easeOutBack.flipped,
+    curve: AppCurve.move,
+    reverseCurve: AppCurve.move.flipped,
   );
   late final _pressController = AnimationController(
     vsync: this,
@@ -58,7 +59,8 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
   );
   late final _press = CurvedAnimation(
     parent: _pressController,
-    curve: Curves.easeOutCubic,
+    curve: AppCurve.enter,
+    reverseCurve: AppCurve.exit.flipped,
   );
   late final _motion = Listenable.merge([_position, _press]);
 
@@ -70,7 +72,11 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _toggle.duration = context.motionDuration(_toggleDuration);
-    _pressController.duration = context.motionDuration(_pressDuration);
+    _pressController
+      ..duration = context.motionDuration(_pressDuration)
+      ..reverseDuration = context.motionDuration(
+        AppDuration.exit(_pressDuration),
+      );
   }
 
   @override
@@ -79,8 +85,8 @@ class _SwitchState extends State<Switch> with TickerProviderStateMixin {
     if (oldWidget.value != widget.value) {
       if (_toggle.isDismissed || _toggle.isCompleted) {
         _position
-          ..curve = Curves.easeOutBack
-          ..reverseCurve = Curves.easeOutBack.flipped;
+          ..curve = AppCurve.move
+          ..reverseCurve = AppCurve.move.flipped;
       }
       // A drag hands over its flip with the thumb already past halfway.
       final across = (_toggle.value - (widget.value ? 1 : 0)).abs() > 0.5;

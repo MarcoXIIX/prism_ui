@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/motion.dart';
 
 extension AdaptiveSizeExt on num {
   double ap(BuildContext context) => this * _adaptiveScaleOf(context);
@@ -29,4 +30,4 @@ const sheetAppBarHeight = 68.0;
 const bannerBarClearance = 59.0;
 
 const midDuration = Duration(milliseconds: 200);
-const commonDuration = Duration(milliseconds: 300);
+const commonDuration = AppDuration.long;

@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/scroll.dart';
 
 import '../helpers/scrollbar.dart';
@@ -123,9 +124,9 @@ void main() {
         .value;
     expect(hintOpacity(), 0);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 75));
+    await tester.pump(AppDuration.medium ~/ 2);
     expect(hintOpacity(), inExclusiveRange(0, 1));
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(AppDuration.medium ~/ 2);
     expect(hintOpacity(), 1);
 
     await gesture.up();
