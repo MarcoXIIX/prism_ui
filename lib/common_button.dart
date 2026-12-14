@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:prism_ui/card_surface.dart';
 import 'package:prism_ui/press_surface.dart';
 import 'package:prism_ui/shape.dart';
+import 'package:prism_ui/tap_target.dart';
 import 'package:prism_ui/theme_data.dart';
 import 'package:prism_ui/tooltip.dart';
 import 'package:prism_ui/typography.dart';
@@ -677,7 +678,8 @@ class _StyledButtonState extends State<_StyledButton> {
         .add(EdgeInsets.fromLTRB(dx, adjustment.dy, dx, adjustment.dy))
         .clamp(EdgeInsets.zero, EdgeInsetsGeometry.infinity)
         .resolve(Directionality.of(context));
-    final tapTarget = switch (_resolve((style) => style?.tapTargetSize)!) {
+    final tapTargetSize = _resolve((style) => style?.tapTargetSize)!;
+    final tapTarget = switch (tapTargetSize) {
       TapTargetSize.padded => Size(
         kMinInteractiveDimension + adjustment.dx,
         kMinInteractiveDimension + adjustment.dy,
@@ -702,25 +704,29 @@ class _StyledButtonState extends State<_StyledButton> {
     if (widget.tooltip case final tooltip?) {
       content = Tooltip(message: tooltip, child: content);
     }
-    return PressSurface(
-      fill: fill,
-      shape: _resolve((style) => style?.shape)!,
-      look: _resolve((style) => style?.pressLook)!,
-      side: _resolveFor((style) => style?.side) ?? BorderSide.none,
-      ringStandsOff: _resolve((style) => style?.ringStandsOff)!,
-      foreground: _resolveFor((style) => style?.foregroundColor),
-      iconSize: _resolve((style) => style?.iconSize),
-      textStyle: _resolve((style) => style?.textStyle),
-      minimum: _constraintsOf(density),
-      tapTarget: tapTarget,
-      onPressed: widget.onPressed,
-      selected: widget.selected,
-      statesController: _states,
-      reportsHover: true,
-      showsHover: !_stylesHover,
-      childFills: true,
-      clipsChild: backgroundBuilder != null,
-      child: content,
+    // A shrink-wrapped button keeps its layout and still takes a finger.
+    return TapTargetSlop(
+      enabled: tapTargetSize == TapTargetSize.shrinkWrap,
+      child: PressSurface(
+        fill: fill,
+        shape: _resolve((style) => style?.shape)!,
+        look: _resolve((style) => style?.pressLook)!,
+        side: _resolveFor((style) => style?.side) ?? BorderSide.none,
+        ringStandsOff: _resolve((style) => style?.ringStandsOff)!,
+        foreground: _resolveFor((style) => style?.foregroundColor),
+        iconSize: _resolve((style) => style?.iconSize),
+        textStyle: _resolve((style) => style?.textStyle),
+        minimum: _constraintsOf(density),
+        tapTarget: tapTarget,
+        onPressed: widget.onPressed,
+        selected: widget.selected,
+        statesController: _states,
+        reportsHover: true,
+        showsHover: !_stylesHover,
+        childFills: true,
+        clipsChild: backgroundBuilder != null,
+        child: content,
+      ),
     );
   }
 }

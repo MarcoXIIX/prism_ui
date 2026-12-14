@@ -6,6 +6,7 @@ import 'package:prism_ui/press_surface.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/typography.dart';
+import 'package:prism_ui/tap_target.dart';
 
 class SegmentedControl<T> extends StatelessWidget {
   const SegmentedControl({
@@ -59,32 +60,34 @@ class SegmentedControl<T> extends StatelessWidget {
             children: [
               for (final (option, label) in segments)
                 Expanded(
-                  child: PressSurface(
-                    fill: const Color(0x00000000),
-                    shape: AppShape.full,
-                    look: option == value ? PressLook.none : PressLook.ink,
-                    ringStandsOff: option == value,
-                    selected: option == value,
-                    childFills: true,
-                    // A null onPressed would unfocus the selected segment.
-                    onPressed: option == value
-                        ? () {}
-                        : () => onChanged(option),
-                    child: Center(
-                      child: AnimatedDefaultTextStyle(
-                        duration: context.motionDuration(AppDuration.medium),
-                        curve: AppCurve.move,
-                        style: AppTextStyle.subheadline
-                            .of(context, emphasized: option == value)
-                            .copyWith(
-                              color: option == value
-                                  ? colorScheme.onPrimary
-                                  : colorScheme.onSurfaceVariant,
-                            ),
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                  child: TapTargetSlop(
+                    child: PressSurface(
+                      fill: const Color(0x00000000),
+                      shape: AppShape.full,
+                      look: option == value ? PressLook.none : PressLook.ink,
+                      ringStandsOff: option == value,
+                      selected: option == value,
+                      childFills: true,
+                      // A null onPressed would unfocus the selected segment.
+                      onPressed: option == value
+                          ? () {}
+                          : () => onChanged(option),
+                      child: Center(
+                        child: AnimatedDefaultTextStyle(
+                          duration: context.motionDuration(AppDuration.medium),
+                          curve: AppCurve.move,
+                          style: AppTextStyle.subheadline
+                              .of(context, emphasized: option == value)
+                              .copyWith(
+                                color: option == value
+                                    ? colorScheme.onPrimary
+                                    : colorScheme.onSurfaceVariant,
+                              ),
+                          child: Text(
+                            label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ),
                     ),

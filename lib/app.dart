@@ -7,6 +7,7 @@ import 'package:prism_ui/liquid_glass.dart';
 import 'package:prism_ui/measure.dart';
 import 'package:prism_ui/navigator.dart';
 import 'package:prism_ui/scroll_behavior.dart';
+import 'package:prism_ui/tap_target.dart';
 import 'package:prism_ui/text.dart';
 import 'package:prism_ui/text_selection_controls.dart';
 import 'package:prism_ui/theme_cross_fade.dart';
@@ -120,12 +121,14 @@ class _PrismAppState extends State<PrismApp> {
     );
     final glass = widget.liquidGlass;
     final emojiFont = widget.emojiFont;
-    Widget app = BannerHost(
-      stacked: widget.stackedBanners,
-      topInset: widget.bannerTopInset,
-      child: builder == null
-          ? navigator
-          : Builder(builder: (context) => builder(context, navigator)),
+    Widget app = TapTargetHost(
+      child: BannerHost(
+        stacked: widget.stackedBanners,
+        topInset: widget.bannerTopInset,
+        child: builder == null
+            ? navigator
+            : Builder(builder: (context) => builder(context, navigator)),
+      ),
     );
     if (emojiFont != null) {
       app = EmojiFont(

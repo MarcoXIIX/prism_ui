@@ -9,6 +9,7 @@ import 'package:prism_ui/press_surface.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/typography.dart';
+import 'package:prism_ui/tap_target.dart';
 
 class Chip extends StatelessWidget {
   final String label;
@@ -30,40 +31,42 @@ class Chip extends StatelessWidget {
     final colorScheme = context.colorScheme;
     final deletable = onDeleted != null;
     final filled = selected && !deletable;
-    return SizedBox(
-      height: TonalButtonSize.section.button,
-      child: Card(
-        shape: AppShape.full,
-        isSelected: filled,
-        fillsSelection: true,
-        inert: !deletable && onPressed == null,
-        padding: EdgeInsets.only(left: 16, right: deletable ? 12 : 16),
-        onPressed: onDeleted ?? onPressed,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.subheadline
-                    .of(context, emphasized: true)
-                    .copyWith(
-                      color: filled
-                          ? colorScheme.onPrimary
-                          : colorScheme.onSurface,
-                    ),
+    return TapTargetSlop(
+      child: SizedBox(
+        height: TonalButtonSize.section.button,
+        child: Card(
+          shape: AppShape.full,
+          isSelected: filled,
+          fillsSelection: true,
+          inert: !deletable && onPressed == null,
+          padding: EdgeInsets.only(left: 16, right: deletable ? 12 : 16),
+          onPressed: onDeleted ?? onPressed,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyle.subheadline
+                      .of(context, emphasized: true)
+                      .copyWith(
+                        color: filled
+                            ? colorScheme.onPrimary
+                            : colorScheme.onSurface,
+                      ),
+                ),
               ),
-            ),
-            if (deletable)
-              GlyphIcon(
-                Glyphs.close,
-                size: 16,
-                color: colorScheme.onSurfaceVariant,
-              ),
-          ],
+              if (deletable)
+                GlyphIcon(
+                  Glyphs.close,
+                  size: 16,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -113,13 +116,15 @@ class TonalChip extends StatelessWidget {
         child: content,
       );
     }
-    return PressSurface(
-      fill: color,
-      shape: AppShape.sm,
-      inkColor: foregroundColor,
-      childFills: true,
-      onPressed: onPressed,
-      child: content,
+    return TapTargetSlop(
+      child: PressSurface(
+        fill: color,
+        shape: AppShape.sm,
+        inkColor: foregroundColor,
+        childFills: true,
+        onPressed: onPressed,
+        child: content,
+      ),
     );
   }
 }

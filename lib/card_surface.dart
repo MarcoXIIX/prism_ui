@@ -609,7 +609,7 @@ class RenderCardSurface extends RenderShiftedBox
     (child, extent) => child.getMaxIntrinsicHeight(extent),
   );
 
-  static bool _claimsPress(HitTestTarget target) => switch (target) {
+  static bool claimsPress(HitTestTarget target) => switch (target) {
     RenderCardSurface(:final interactive) => interactive,
     RenderSemanticsGestureHandler(:final onTap) => onTap != null,
     SemanticsAnnotationsMixin(:final properties) => properties.onTap != null,
@@ -627,7 +627,7 @@ class RenderCardSurface extends RenderShiftedBox
     }
     _childClaimed = result.path
         .skip(start)
-        .any((entry) => _claimsPress(entry.target));
+        .any((entry) => claimsPress(entry.target));
     result.add(BoxHitTestEntry(this, position));
     return true;
   }

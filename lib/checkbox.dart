@@ -3,6 +3,7 @@ import 'package:prism_ui/context.dart';
 import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_region.dart';
 import 'package:prism_ui/shape.dart';
+import 'package:prism_ui/tap_target.dart';
 
 class Checkbox extends StatelessWidget {
   const Checkbox({
@@ -41,28 +42,30 @@ class Checkbox extends StatelessWidget {
       child: SizedBox.square(
         dimension: _target,
         child: Center(
-          child: SizedBox.square(
-            dimension: _pressRadius * 2,
-            child: PressRegion(
-              onTap: enabled ? () => onChanged(value != true) : null,
-              shape: AppShape.circle,
-              excludeFromSemantics: true,
-              child: Center(
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(end: checked ? 1 : 0),
-                  duration: context.motionDuration(_duration),
-                  curve: AppCurve.enter,
-                  builder: (context, t, _) => CustomPaint(
-                    size: const Size.square(_box),
-                    painter: _CheckPainter(
-                      progress: t,
-                      shape: shape,
-                      active: active,
-                      idle: idle,
-                      mark: enabled
-                          ? colorScheme.onPrimary
-                          : colorScheme.surface,
-                      dash: value == null,
+          child: TapTargetSlop(
+            child: SizedBox.square(
+              dimension: _pressRadius * 2,
+              child: PressRegion(
+                onTap: enabled ? () => onChanged(value != true) : null,
+                shape: AppShape.circle,
+                excludeFromSemantics: true,
+                child: Center(
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(end: checked ? 1 : 0),
+                    duration: context.motionDuration(_duration),
+                    curve: AppCurve.enter,
+                    builder: (context, t, _) => CustomPaint(
+                      size: const Size.square(_box),
+                      painter: _CheckPainter(
+                        progress: t,
+                        shape: shape,
+                        active: active,
+                        idle: idle,
+                        mark: enabled
+                            ? colorScheme.onPrimary
+                            : colorScheme.surface,
+                        dash: value == null,
+                      ),
                     ),
                   ),
                 ),

@@ -6,9 +6,14 @@ import 'package:collection/collection.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/color.dart';
+import 'package:prism_ui/common_button.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/icons/glyph_icon.dart';
+import 'package:prism_ui/icons/glyphs.dart';
+import 'package:prism_ui/l10n.dart';
 import 'package:prism_ui/liquid_glass.dart';
 import 'package:prism_ui/motion.dart';
+import 'package:prism_ui/selectable_text.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
@@ -23,6 +28,13 @@ const _bannerGap = 8.0;
 const _bannerInset = 8.0;
 const _bannerMaxWidth = 556.0;
 const _bannerMinHeight = 52.0;
+const _textInset = 18.0;
+const _textInsetVertical = 12.0;
+const _closeSize = 32.0;
+const _closeGlyphSize = 16.0;
+const _closeInset =
+    _textInset - (_closeSize - _closeGlyphSize) / 2 - _closeGlyphSize / 6;
+const _closeGap = 4.0;
 const _dropSpring = SpringDescription(mass: 1, stiffness: 256, damping: 27.2);
 final _exitDuration = AppDuration.exit(AppDuration.medium);
 const _dismissVelocity = 700.0;
@@ -36,10 +48,11 @@ enum BannerLevel {
   warning,
   error;
 
-  Duration get duration => switch (this) {
+  /// Null for an error, which stays until it is closed or replaced.
+  Duration? get duration => switch (this) {
     info || success => const Duration(seconds: 3),
     warning => const Duration(seconds: 5),
-    error => const Duration(seconds: 6),
+    error => null,
   };
 
   /// The banner's fill, or null for the plain surface or glass.
@@ -65,29 +78,42 @@ class _BannerMessage {
     required this.text,
     required this.level,
     required this.onTap,
+    required this.tag,
   });
 
   final int id;
   final String text;
   final BannerLevel level;
   final VoidCallback? onTap;
+  final Object? tag;
 
-  Duration get duration {
+  Duration? get duration {
     final duration = level.duration;
-    if (onTap == null || duration >= _actionMinDuration) {
+    if (duration == null || onTap == null || duration >= _actionMinDuration) {
       return duration;
     }
     return _actionMinDuration;
   }
 
-  bool repeats(_BannerMessage other) =>
-      text == other.text && level == other.level;
+  bool get stays => duration == null;
+
+  Duration get hold =>
+      stays && onTap != null ? _actionMinDuration : _queuedHold;
+
+  bool get yields => stays || onTap == null;
+
+  bool replaces(_BannerMessage other) => tag == null
+      ? other.tag == null && text == other.text && level == other.level
+      : tag == other.tag;
+
+  _BannerMessage withId(int id) =>
+      _BannerMessage(id: id, text: text, level: level, onTap: onTap, tag: tag);
 }
 
 /// Shows banners over [child]: one at a time when not [stacked], as iOS
 /// does, else a column of up to [_stackedMaxVisible]. Once every slot is
 /// taken, the oldest banner leaves when it has shown for [_queuedHold] and
-/// the next drops in.
+/// the next drops in. An error stays until closed or replaced, as an alert.
 class BannerHost extends StatefulWidget {
   const BannerHost({
     super.key,
@@ -134,11 +160,13 @@ class BannerHostState extends State<BannerHost> {
       _entries.where((entry) => entry.visible);
 
   /// A banner with [onTap] runs it when tapped, as an iOS notification
-  /// opens what it tells of.
+  /// opens what it tells of. A [tag] replaces the message under the same tag,
+  /// as a reused notification identifier does; without one, the same text.
   void show(
     String text, {
     BannerLevel level = BannerLevel.info,
     VoidCallback? onTap,
+    Object? tag,
   }) {
     if (text.isEmpty) {
       return;
@@ -148,6 +176,7 @@ class BannerHostState extends State<BannerHost> {
       text: text,
       level: level,
       onTap: onTap,
+      tag: tag,
     );
     if (_merge(message)) {
       return;
@@ -157,25 +186,38 @@ class BannerHostState extends State<BannerHost> {
     _processQueue();
   }
 
+  /// Takes the banners under [tag] away, as when what failed has worked.
+  void dismiss(Object tag) {
+    _buffer.removeWhere((message) => message.tag == tag);
+    for (final entry in _visibleEntries.toList()) {
+      if (entry.message.tag == tag) {
+        _dismiss(entry.id);
+      }
+    }
+  }
+
   bool _merge(_BannerMessage message) {
     final entries = _entries;
     final index = entries.indexWhere(
-      (entry) => entry.visible && entry.message.repeats(message),
+      (entry) => entry.visible && message.replaces(entry.message),
     );
     if (index != -1) {
-      final shown = entries[index];
-      final merged = _BannerMessage(
-        id: shown.id,
-        text: message.text,
-        level: message.level,
-        onTap: message.onTap,
-      );
+      final merged = message.withId(entries[index].id);
       _entriesNotifier.value = List<_BannerEntry>.from(entries)
         ..[index] = _BannerEntry(message: merged, visible: true);
       _startTimers(merged);
       return true;
     }
-    return _buffer.any((buffered) => buffered.repeats(message));
+    final waiting = _buffer.toList();
+    final at = waiting.indexWhere(message.replaces);
+    if (at == -1) {
+      return false;
+    }
+    waiting[at] = message.withId(waiting[at].id);
+    _buffer
+      ..clear()
+      ..addAll(waiting);
+    return true;
   }
 
   void _trimBuffer() {
@@ -199,7 +241,7 @@ class BannerHostState extends State<BannerHost> {
       final visible = _visibleEntries.toList();
       if (visible.length >= maxVisible) {
         final oldest = visible.last;
-        if (_held.contains(oldest.id) && oldest.message.onTap == null) {
+        if (_held.contains(oldest.id) && oldest.message.yields) {
           _hide(oldest.id);
           continue;
         }
@@ -229,12 +271,14 @@ class BannerHostState extends State<BannerHost> {
     if (_draggingId != null) {
       return;
     }
-    _holdTimers[id] = Timer(_queuedHold, () {
+    _holdTimers[id] = Timer(message.hold, () {
       _holdTimers.remove(id);
       _held.add(id);
       _processQueue();
     });
-    _hideTimers[id] = Timer(message.duration, () => _hide(id));
+    if (message.duration case final duration?) {
+      _hideTimers[id] = Timer(duration, () => _hide(id));
+    }
   }
 
   void _cancelTimersOf(int id) {
@@ -335,7 +379,10 @@ class BannerHostState extends State<BannerHost> {
               onTap();
             },
       onDragging: (dragging) => _setDragging(entry.id, dragging),
-      child: _BannerContent(message: message),
+      child: _BannerContent(
+        message: message,
+        onClose: message.stays ? () => _dismiss(entry.id) : null,
+      ),
     );
   }
 
@@ -348,42 +395,45 @@ class BannerHostState extends State<BannerHost> {
     return Stack(
       children: [
         widget.child,
+        // Tooltip and selection need an overlay above the app's own.
         Positioned.fill(
-          child: ValueListenableBuilder(
-            valueListenable: _entriesNotifier,
-            builder: (_, entries, _) => LayoutBuilder(
-              builder: (_, constraints) {
-                final areaWidth = constraints.maxWidth;
-                final width = (areaWidth - _bannerInset * 2).clamp(
-                  0.0,
-                  _bannerMaxWidth,
-                );
-                final banners = [
-                  for (final entry in entries)
-                    _buildBanner(
-                      entry,
-                      top: top,
-                      width: width,
-                      areaWidth: areaWidth,
-                    ),
-                ];
-                return Stack(
-                  children: widget.stacked
-                      ? [
-                          Positioned(
-                            top: top,
-                            left: (areaWidth - width) / 2,
-                            width: width,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: banners,
+          child: Overlay.wrap(
+            child: ValueListenableBuilder(
+              valueListenable: _entriesNotifier,
+              builder: (_, entries, _) => LayoutBuilder(
+                builder: (_, constraints) {
+                  final areaWidth = constraints.maxWidth;
+                  final width = (areaWidth - _bannerInset * 2).clamp(
+                    0.0,
+                    _bannerMaxWidth,
+                  );
+                  final banners = [
+                    for (final entry in entries)
+                      _buildBanner(
+                        entry,
+                        top: top,
+                        width: width,
+                        areaWidth: areaWidth,
+                      ),
+                  ];
+                  return Stack(
+                    children: widget.stacked
+                        ? [
+                            Positioned(
+                              top: top,
+                              left: (areaWidth - width) / 2,
+                              width: width,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: banners,
+                              ),
                             ),
-                          ),
-                        ]
-                      : banners,
-                );
-              },
+                          ]
+                        : banners,
+                  );
+                },
+              ),
             ),
           ),
         ),
@@ -647,25 +697,60 @@ class _BannerSurface extends StatelessWidget {
 }
 
 class _BannerContent extends StatelessWidget {
-  const _BannerContent({required this.message});
+  const _BannerContent({required this.message, required this.onClose});
 
   final _BannerMessage message;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          message.text,
-          maxLines: 3,
-          style: AppTextStyle.subheadline
-              .of(context, emphasized: true)
-              .copyWith(color: message.level.contentOf(context.colorScheme)),
-          overflow: TextOverflow.ellipsis,
+    final color = message.level.contentOf(context.colorScheme);
+    final text = Text(
+      message.text,
+      maxLines: 3,
+      style: AppTextStyle.subheadline
+          .of(context, emphasized: true)
+          .copyWith(color: color),
+      overflow: TextOverflow.ellipsis,
+    );
+    final onClose = this.onClose;
+    if (onClose == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: _textInset,
+          vertical: _textInsetVertical,
         ),
-      ),
+        child: Align(alignment: AlignmentDirectional.centerStart, child: text),
+      );
+    }
+    return Row(
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              _textInset,
+              _textInsetVertical,
+              _closeGap,
+              _textInsetVertical,
+            ),
+            // A tap there runs the action, so only a plain error selects.
+            child: message.onTap == null ? SelectionArea(child: text) : text,
+          ),
+        ),
+        IconButton(
+          tooltip: UiLocalizations.of(context).close,
+          onPressed: onClose,
+          padding: EdgeInsets.zero,
+          style: ButtonStyle.from(
+            foregroundColor: color,
+            minimumSize: const Size.square(_closeSize),
+            fixedSize: const Size.square(_closeSize),
+            tapTargetSize: TapTargetSize.shrinkWrap,
+          ),
+          icon: const GlyphIcon(Glyphs.close, size: _closeGlyphSize),
+        ),
+        const SizedBox(width: _closeInset),
+      ],
     );
   }
 }

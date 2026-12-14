@@ -15,6 +15,7 @@ import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
 import 'package:prism_ui/theme_data.dart';
 import 'package:prism_ui/typography.dart';
+import 'package:prism_ui/tap_target.dart';
 
 // Measured on UIEditMenuInteraction of iOS 27 (iPhone 17 Pro).
 const _barHeight = 44.0;
@@ -252,17 +253,19 @@ class _EditMenuState extends State<_EditMenu>
             Semantics(
               button: true,
               label: UiLocalizations.of(context).more,
-              child: SizedBox.square(
-                dimension: _chevronSize,
-                child: PressRegion(
-                  onTap: _unfold.forward,
-                  canRequestFocus: false,
-                  excludeFromSemantics: true,
-                  shape: AppShape.circle,
-                  fill: colorScheme.onSurface.withValues(alpha: 0.05),
-                  overlay: _pressOverlay(context),
-                  child: const Center(
-                    child: GlyphIcon(Glyphs.chevronForward, size: 18),
+              child: TapTargetSlop(
+                child: SizedBox.square(
+                  dimension: _chevronSize,
+                  child: PressRegion(
+                    onTap: _unfold.forward,
+                    canRequestFocus: false,
+                    excludeFromSemantics: true,
+                    shape: AppShape.circle,
+                    fill: colorScheme.onSurface.withValues(alpha: 0.05),
+                    overlay: _pressOverlay(context),
+                    child: const Center(
+                      child: GlyphIcon(Glyphs.chevronForward, size: 18),
+                    ),
                   ),
                 ),
               ),
