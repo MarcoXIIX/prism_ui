@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:prism_ui/context.dart';
 import 'package:prism_ui/icons/glyph.dart';
 import 'package:prism_ui/icons/glyph_icon.dart';
+import 'package:prism_ui/motion.dart';
 
-const _fillDuration = Duration(milliseconds: 350);
+const _fillDuration = AppDuration.long;
 const _popScale = 0.1;
 
 class AnimatedGlyph extends StatefulWidget {
@@ -26,7 +28,7 @@ class _AnimatedGlyphState extends State<AnimatedGlyph>
   );
   late final CurvedAnimation _fill = CurvedAnimation(
     parent: _controller,
-    curve: Curves.easeInOutCubic,
+    curve: AppCurve.move,
   );
   late final AnimationController _pop = AnimationController(
     vsync: this,
@@ -38,6 +40,11 @@ class _AnimatedGlyphState extends State<AnimatedGlyph>
   void didUpdateWidget(covariant AnimatedGlyph oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.filled == widget.filled) {
+      return;
+    }
+    if (context.disableAnimations) {
+      _pop.reset();
+      _controller.value = widget.filled ? 1 : 0;
       return;
     }
     if (widget.filled) {

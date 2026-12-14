@@ -12,6 +12,7 @@ import 'package:prism_ui/inherited.dart';
 import 'package:prism_ui/l10n.dart';
 import 'package:prism_ui/loading.dart';
 import 'package:prism_ui/metrics.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/navigator.dart';
 import 'package:prism_ui/theme_data.dart';
 import 'package:prism_ui/typography.dart';
@@ -263,7 +264,7 @@ class _NullStatusState extends State<NullStatus> {
 }
 
 const _compactHeight = 560.0;
-const _staggerStep = Duration(milliseconds: 60);
+const _staggerStep = Duration(milliseconds: 70);
 const _enterRise = 12.0;
 
 bool _skipsEntrance(BuildContext context) =>
@@ -289,7 +290,7 @@ class _EnterItemState extends State<_EnterItem>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: commonDuration + widget.delay,
+      duration: AppDuration.moment + widget.delay,
     );
   }
 
@@ -317,7 +318,7 @@ class _EnterItemState extends State<_EnterItem>
     if (skipped == null || skipped) {
       return widget.child;
     }
-    final total = commonDuration + widget.delay;
+    final total = AppDuration.moment + widget.delay;
     final start = widget.delay.inMicroseconds / total.inMicroseconds;
     final animation = start == 0
         ? _controller.view
@@ -354,7 +355,7 @@ class _EmptyIllustrationState extends State<EmptyIllustration>
 
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: AppDuration.moment,
     value: 1,
   );
   final _entrance = _Entrance.values[_random.nextInt(_Entrance.values.length)];
@@ -591,11 +592,9 @@ class _IllustrationPainter extends CustomPainter {
           morph: 1,
         );
         return (
-          spun(_phase(t, 0, 0.65, Curves.easeOutBack)),
+          spun(_phase(t, 0, 0.65, AppCurve.enter)),
           (
-            scale:
-                lerpDouble(0.5, 1, _phase(t, 0.1, 0.55, Curves.easeOutBack))! +
-                math.sin(math.pi * _phase(t, 0.55, 0.85)) * 0.08,
+            scale: lerpDouble(0.5, 1, _phase(t, 0.1, 0.55, AppCurve.enter))!,
             rise: 0,
             fill: _phase(t, 0.2, 0.6, Curves.easeInOutCubic),
             alpha: _phase(t, 0.1, 0.3),
@@ -608,13 +607,13 @@ class _IllustrationPainter extends CustomPainter {
             scale: lerpDouble(
               0.5,
               1,
-              _phase(t, begin, begin + 0.5, Curves.easeOutBack),
+              _phase(t, begin, begin + 0.5, AppCurve.enter),
             )!,
             turn: math.pi / 2 * (1 - morph),
             morph: morph,
           );
         }
-        final rise = _phase(t, 0.2, 0.6, Curves.easeOutBack);
+        final rise = _phase(t, 0.2, 0.6, AppCurve.enter);
         return (
           morphed(0.05, 0.65),
           (
@@ -627,16 +626,12 @@ class _IllustrationPainter extends CustomPainter {
       case _Entrance.orbit:
         return (
           (
-            scale: lerpDouble(
-              0.3,
-              1,
-              _phase(t, 0, 0.6, const ElasticOutCurve(0.6)),
-            )!,
+            scale: lerpDouble(0.3, 1, _phase(t, 0, 0.6, AppCurve.enter))!,
             turn: 0,
             morph: 1,
           ),
           (
-            scale: _phase(t, 0.15, 0.7, const ElasticOutCurve(0.5)),
+            scale: _phase(t, 0.15, 0.7, AppCurve.enter),
             rise: 0,
             fill: _phase(t, 0.3, 0.7, Curves.easeInOutCubic),
             alpha: _phase(t, 0.15, 0.25),
@@ -649,7 +644,7 @@ class _IllustrationPainter extends CustomPainter {
     switch (entrance) {
       case _Entrance.spin:
         final begin = 0.4 + index * 0.08;
-        final enter = _phase(t, begin, begin + 0.35, Curves.easeOutBack);
+        final enter = _phase(t, begin, begin + 0.35, AppCurve.enter);
         return (
           scale: enter,
           drift: lerpDouble(0.7, 1, enter)!,
@@ -658,7 +653,7 @@ class _IllustrationPainter extends CustomPainter {
         );
       case _Entrance.morph:
         final begin = 0.45 + (count - 1 - index) * 0.07;
-        final enter = _phase(t, begin, begin + 0.3, Curves.easeOutBack);
+        final enter = _phase(t, begin, begin + 0.3, AppCurve.enter);
         return (
           scale: enter,
           drift: 1,
@@ -669,7 +664,7 @@ class _IllustrationPainter extends CustomPainter {
         final begin = 0.3 + index * 0.1;
         final travel = _phase(t, begin, begin + 0.4, Curves.easeOutCubic);
         return (
-          scale: _phase(t, begin, begin + 0.3, Curves.easeOutBack),
+          scale: _phase(t, begin, begin + 0.3, AppCurve.enter),
           drift: lerpDouble(0.55, 1, travel)!,
           orbit: -math.pi * 0.7 * (1 - travel),
           turn: -math.pi / 2 * (1 - travel),

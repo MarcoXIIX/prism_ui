@@ -3,6 +3,7 @@ import 'package:prism_ui/context.dart';
 import 'package:prism_ui/fade_through.dart';
 import 'package:prism_ui/loading.dart';
 import 'package:prism_ui/metrics.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/theme_data.dart';
 
 class FadeBox extends StatelessWidget {
@@ -73,9 +74,12 @@ class FadeScaleBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final realAlignment = alignment ?? Alignment.center;
     return AnimatedSwitcher(
-      duration: commonDuration,
-      switchOutCurve: Curves.easeOutBack,
-      switchInCurve: Curves.easeInBack,
+      duration: context.motionDuration(AppDuration.medium),
+      reverseDuration: context.motionDuration(
+        AppDuration.exit(AppDuration.medium),
+      ),
+      switchInCurve: AppCurve.enter,
+      switchOutCurve: AppCurve.exit.flipped,
       transitionBuilder: (child, animation) {
         return FadeTransition(
           opacity: animation,

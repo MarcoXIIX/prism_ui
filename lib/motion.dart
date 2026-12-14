@@ -3,6 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
+abstract final class AppDuration {
+  static const short = Duration(milliseconds: 120);
+  static const medium = Duration(milliseconds: 220);
+  static const long = Duration(milliseconds: 320);
+  static const moment = Duration(milliseconds: 480);
+
+  static Duration exit(Duration enter) => enter * 0.7;
+}
+
+abstract final class AppCurve {
+  static const enter = Curves.easeOutCubic;
+  static const exit = Curves.easeInCubic;
+  static const move = Curves.easeInOutCubic;
+}
+
 const fadeTabDuration = Duration(milliseconds: 220);
 const fadeTabCurve = Curves.easeInOut;
 

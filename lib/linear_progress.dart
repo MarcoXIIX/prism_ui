@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
 import 'package:prism_ui/shape.dart';
@@ -70,6 +72,7 @@ class _LinearProgressIndicatorState extends State<LinearProgressIndicator>
           value: value?.clamp(0.0, 1.0),
           textDirection: Directionality.of(context),
           progress: _controller,
+          still: context.disableAnimations,
         ),
       ),
     );
@@ -93,6 +96,7 @@ class _LinearProgressPainter extends CustomPainter {
     required this.value,
     required this.textDirection,
     required this.progress,
+    required this.still,
   }) : super(repaint: value == null ? progress : null);
 
   final Color track;
@@ -100,6 +104,7 @@ class _LinearProgressPainter extends CustomPainter {
   final double? value;
   final TextDirection textDirection;
   final Animation<double> progress;
+  final bool still;
 
   static const _durationMs = 1800.0;
   static const _line1Head = Interval(
@@ -151,6 +156,17 @@ class _LinearProgressPainter extends CustomPainter {
       return;
     }
     final t = progress.value;
+    if (still) {
+      final breath = 0.5 - 0.5 * math.cos(t * 2 * math.pi);
+      _drawPill(
+        canvas,
+        size,
+        0,
+        1,
+        fill.withValues(alpha: fill.a * (0.4 + 0.6 * breath)),
+      );
+      return;
+    }
     _drawPill(
       canvas,
       size,
@@ -172,5 +188,6 @@ class _LinearProgressPainter extends CustomPainter {
       oldDelegate.track != track ||
       oldDelegate.fill != fill ||
       oldDelegate.value != value ||
+      oldDelegate.still != still ||
       oldDelegate.textDirection != textDirection;
 }

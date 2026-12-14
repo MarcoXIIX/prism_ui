@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:prism_ui/context.dart';
+import 'package:prism_ui/motion.dart';
 import 'package:prism_ui/press_region.dart';
 import 'package:prism_ui/shape.dart';
 import 'package:prism_ui/surface.dart';
@@ -65,7 +66,7 @@ class _Destination extends StatelessWidget {
   final VoidCallback onTap;
 
   static const _indicator = Size(64, 32);
-  static const _motion = Duration(milliseconds: 500);
+  static const _motion = AppDuration.long;
 
   @override
   Widget build(BuildContext context) {
@@ -89,7 +90,7 @@ class _Destination extends StatelessWidget {
                   TweenAnimationBuilder<double>(
                     tween: Tween(end: selected ? 1 : 0),
                     duration: context.motionDuration(_motion),
-                    curve: Curves.easeInOutCubicEmphasized,
+                    curve: AppCurve.move,
                     builder: (context, t, _) => Opacity(
                       opacity: t.clamp(0.0, 1.0),
                       child: Transform.scale(
